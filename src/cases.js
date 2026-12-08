@@ -28,7 +28,7 @@ const definitions = [
       .addUserOption(option => option.setName('member').setDescription('Member involved').setRequired(true))
       .addStringOption(option => option.setName('category').setDescription('Case category').setRequired(true).addChoices(...CASE_CATEGORIES))
       .addStringOption(option => option.setName('summary').setDescription('Short case summary').setRequired(true).setMaxLength(100))
-      .addStringOption(option => option.setName('details').setDescription('Private case notes').setRequired(true).setMaxLength(1200)))
+      .addStringOption(option => option.setName('details').setDescription('Private case notes').setRequired(true).setMaxLength(1000)))
     .addSubcommand(sub => sub.setName('list').setDescription('List moderation cases')
       .addStringOption(option => option.setName('status').setDescription('Filter by status').addChoices(...CASE_STATUSES)))
     .addSubcommand(sub => sub.setName('view').setDescription('View a private case')
@@ -39,7 +39,7 @@ const definitions = [
     .addSubcommand(sub => sub.setName('update').setDescription('Update case status and add a note')
       .addStringOption(option => option.setName('id').setDescription('Case ID').setRequired(true).setMaxLength(12))
       .addStringOption(option => option.setName('status').setDescription('New case status').setRequired(true).addChoices(...CASE_STATUSES))
-      .addStringOption(option => option.setName('note').setDescription('Optional update note').setMaxLength(800)))
+      .addStringOption(option => option.setName('note').setDescription('Optional update note').setMaxLength(500)))
     .addSubcommand(sub => sub.setName('member').setDescription('Find cases for a member')
       .addUserOption(option => option.setName('user').setDescription('Member to look up').setRequired(true)))
 ];
@@ -73,7 +73,7 @@ async function audit(client, message) {
 
 async function handleCommand(interaction) {
   const actor = await actorFor(interaction);
-  if (!hasRole(actor, STAFF_ROLES)) {
+  if (!hasRole(actor, CASE_ACCESS_ROLES)) {
     return interaction.reply({ content: 'Moderation cases are available to Talon staff only.', ephemeral: true });
   }
 
@@ -135,7 +135,7 @@ async function handleCommand(interaction) {
   if (!item) return interaction.reply({ content: 'I could not find case ' + id + '.', ephemeral: true });
 
   if (sub === 'view') {
-    const history = item.updates.slice(-5).map(update =>
+    const history = item.updates.slice(-3).map(update =>
       '\n• ' + update.status + ' — ' + update.note + ' (<@' + update.by + '>)'
     ).join('');
     return interaction.reply({
