@@ -10,6 +10,7 @@ const { definitions: eventDefinitions, handleCommand: handleEventCommand } = req
 const { definitions: broadcastDefinitions, handleCommand: handleBroadcastCommand } = require('./broadcast');
 const { definitions: handbookDefinitions, handleCommand: handleHandbookCommand } = require('./handbook');
 const { definitions: leaveDefinitions, handleCommand: handleLeaveCommand } = require('./leave');
+const { definitions: kudosDefinitions, handleCommand: handleKudosCommand } = require('./kudos');
 
 const STAFF_RANKS = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper'];
 const STAFF_ACCESS_ROLES = [...STAFF_RANKS, 'Developer', 'Event Team'];
@@ -85,7 +86,8 @@ const definitions = [
   ...eventDefinitions,
   ...broadcastDefinitions,
   ...handbookDefinitions,
-  ...leaveDefinitions
+  ...leaveDefinitions,
+  ...kudosDefinitions
 ];
 
 function makeEmbed(title, description) {
@@ -567,6 +569,7 @@ async function handleCommand(interaction, client) {
   if (interaction.commandName === 'broadcast') return handleBroadcastCommand(interaction, client);
   if (interaction.commandName === 'handbook') return handleHandbookCommand(interaction);
   if (interaction.commandName === 'leave') return handleLeaveCommand(interaction);
+  if (interaction.commandName === 'kudos') return handleKudosCommand(interaction);
   return null;
 }
 
