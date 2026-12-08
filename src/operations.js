@@ -6,6 +6,8 @@ const { readJson, writeJson } = require('./storage');
 const { definitions: caseDefinitions, handleCommand: handleCaseCommand } = require('./cases');
 const { definitions: suggestionDefinitions, handleCommand: handleSuggestionCommand } = require('./suggestions');
 const { definitions: applicationDefinitions, handleCommand: handleApplicationCommand } = require('./applications');
+const { definitions: eventDefinitions, handleCommand: handleEventCommand } = require('./events');
+const { definitions: broadcastDefinitions, handleCommand: handleBroadcastCommand } = require('./broadcast');
 
 const STAFF_RANKS = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper'];
 const STAFF_ACCESS_ROLES = [...STAFF_RANKS, 'Developer', 'Event Team'];
@@ -75,7 +77,9 @@ const definitions = [
       .addStringOption(option => option.setName('id').setDescription('Meeting ID').setRequired(true).setMaxLength(12))),
   ...caseDefinitions,
   ...suggestionDefinitions,
-  ...applicationDefinitions
+  ...applicationDefinitions,
+  ...eventDefinitions,
+  ...broadcastDefinitions
 ];
 
 function makeEmbed(title, description) {
@@ -204,7 +208,8 @@ async function handleRank(interaction, client) {
       return interaction.reply({ content: 'Empire must be installed in both servers before they can be connected.', ephemeral: true });
     }
 
-    await writeJson('settings.json', { mainGuildId, staffGuildId });
+    const existingSettings = await readJson('settings.json', {});
+    await writeJson('settings.json', { ...existingSettings, mainGuildId, staffGuildId });
     return interaction.reply({
       embeds: [makeEmbed('Talon servers connected', 'Main Talon and Talon Staff have been saved. Main Talon is now the source of truth for staff ranks.')],
       ephemeral: true
@@ -524,6 +529,8 @@ async function handleCommand(interaction, client) {
   if (interaction.commandName === 'case') return handleCaseCommand(interaction);
   if (interaction.commandName === 'suggest') return handleSuggestionCommand(interaction);
   if (['apply', 'application'].includes(interaction.commandName)) return handleApplicationCommand(interaction);
+  if (interaction.commandName === 'event') return handleEventCommand(interaction);
+  if (interaction.commandName === 'broadcast') return handleBroadcastCommand(interaction, client);
   return null;
 }
 
