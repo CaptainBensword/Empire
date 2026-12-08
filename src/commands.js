@@ -117,7 +117,7 @@ async function handleCommand(interaction, client) {
     });
   }
 
-  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest'].includes(commandName)) {
+  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application'].includes(commandName)) {
     return handleOperationCommand(interaction, client);
   }
 
@@ -143,7 +143,12 @@ async function handleCommand(interaction, client) {
       '**/case** — Open and manage private moderation cases',
       '**/suggest submit** — Send a community idea to the Talon team',
       '**/suggest list** — Review the suggestion queue (staff)',
-      '**/suggest review** — Record a staff decision (staff)'
+      '**/suggest review** — Record a staff decision (staff)',
+      '**/apply submit** — Apply to join Talon',
+      '**/apply status** — Check your application status',
+      '**/application list** — Browse applications (staff)',
+      '**/application view** — Read an application (staff)',
+      '**/application review** — Record an application decision (staff)'
     ];
     return interaction.reply({
       embeds: [makeEmbed('Empire command guide', lines.join('\n'))],
