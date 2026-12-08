@@ -18,6 +18,7 @@ Empire connects the public Talon community with the private staff headquarters. 
 | `/rank audit` | Compares a member's rank across both servers |
 | `/rank sync-preview` | Previews a rank change without changing roles |
 | `/rank sync-confirm` | Applies the Main Talon rank in Talon Staff; Owner, Co Owner, or Admin only |
+| `/rank auto-sync` | Enables or disables automatic rank mirroring; Owner, Co Owner, or Admin only |
 | `/directory` | Lists staff, optionally filtered by department |
 | `/projects list` | Lists tracked projects |
 | `/projects add` | Adds a project (Manage Server) |
