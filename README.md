@@ -4,7 +4,7 @@
 
 > Build Your Empire.
 
-Empire connects the public Talon community with the private staff headquarters. It provides staff tools, project tracking, rank checks, task coordination, meeting records, announcements, and moderation support.
+Empire connects the public Talon community with the private staff headquarters. It provides staff tools, project tracking, rank checks, task coordination, meeting records, moderation cases, suggestions, announcements, and reports.
 
 ## Commands
 
@@ -31,6 +31,16 @@ Empire connects the public Talon community with the private staff headquarters. 
 | `/meeting create` | Records a future staff meeting |
 | `/meeting list` | Lists upcoming meetings |
 | `/meeting cancel` | Cancels a meeting; creator or lead only |
+| `/case create` | Opens a private moderation case |
+| `/case list` | Lists private moderation cases |
+| `/case view` | Shows a private case and recent updates |
+| `/case assign` | Assigns a case to a moderator |
+| `/case update` | Updates a case status and adds a note |
+| `/case member` | Finds cases connected to a member |
+| `/suggest submit` | Lets any member submit a community idea |
+| `/suggest list` | Lets staff browse the suggestion queue |
+| `/suggest view` | Lets staff inspect a suggestion |
+| `/suggest review` | Lets staff record a decision and optional response |
 | `/report` | Sends a private report to the configured moderation channel |
 | `/announce` | Posts an official announcement (Manage Server) |
 | `/setup-check` | Checks Empire's configuration |
@@ -102,14 +112,15 @@ The bot does not need Administrator permission. Its role must be above the staff
 
 ## Data and persistence
 
-Each server's project, task, and meeting data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
+Each server's project, task, meeting, case, and suggestion data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
 
 ## Security
 
 - Never commit `.env`.
 - Never paste your bot token into chat, an issue, or a public repository.
 - Store secrets in your hosting provider's environment-variable or secrets settings.
-- Staff reports and task/meeting responses are private to the user who runs the command; configure access to report and audit-log channels carefully.
+- Keep the case-management and report channels private to authorized moderators.
+- Staff case, task, and meeting responses are ephemeral in Discord; suggestion submissions acknowledge privately to the submitter.
 
 ## Validation
 
