@@ -117,7 +117,7 @@ async function handleCommand(interaction, client) {
     });
   }
 
-  if (['rank', 'directory', 'task', 'meeting'].includes(commandName)) {
+  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest'].includes(commandName)) {
     return handleOperationCommand(interaction, client);
   }
 
@@ -139,7 +139,11 @@ async function handleCommand(interaction, client) {
       '**/rank sync-confirm** — Apply a rank sync (Owner / Co Owner / Admin)',
       '**/directory** — Browse the staff directory',
       '**/task** — Create, assign, and track staff tasks',
-      '**/meeting** — Record and manage staff meetings'
+      '**/meeting** — Record and manage staff meetings',
+      '**/case** — Open and manage private moderation cases',
+      '**/suggest submit** — Send a community idea to the Talon team',
+      '**/suggest list** — Review the suggestion queue (staff)',
+      '**/suggest review** — Record a staff decision (staff)'
     ];
     return interaction.reply({
       embeds: [makeEmbed('Empire command guide', lines.join('\n'))],
