@@ -117,7 +117,7 @@ async function handleCommand(interaction, client) {
     });
   }
 
-  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application', 'event', 'broadcast', 'handbook', 'leave'].includes(commandName)) {
+  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application', 'event', 'broadcast', 'handbook', 'leave', 'kudos'].includes(commandName)) {
     return handleOperationCommand(interaction, client);
   }
 
@@ -161,7 +161,10 @@ async function handleCommand(interaction, client) {
       '**/leave status** — Check your latest leave request',
       '**/leave list** — Review pending requests (leads)',
       '**/leave review** — Approve or decline a request (leads)',
-      '**/leave cancel** — Cancel a pending request'
+      '**/leave cancel** — Cancel a pending request',
+      '**/kudos give** — Recognize a staff contribution',
+      '**/kudos recent** — See recent staff recognition',
+      '**/kudos member** — See recognition for a teammate'
     ];
     return interaction.reply({
       embeds: [makeEmbed('Empire command guide', lines.join('\n'))],
