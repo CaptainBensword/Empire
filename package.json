@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/index.js",
     "commands:deploy": "node src/deploy-commands.js",
-    "check": "node --check src/index.js && node --check src/commands.js && node --check src/operations.js && node --check src/cases.js && node --check src/suggestions.js && node --check src/applications.js && node --check src/events.js && node --check src/broadcast.js && node --check src/handbook.js && node --check src/leave.js && node --check src/kudos.js && node --check src/onboarding.js && node --check src/deploy-commands.js && node --check src/storage.js"
+    "check": "node --check src/index.js && node --check src/commands.js && node --check src/operations.js && node --check src/cases.js && node --check src/suggestions.js && node --check src/applications.js && node --check src/events.js && node --check src/broadcast.js && node --check src/handbook.js && node --check src/leave.js && node --check src/kudos.js && node --check src/onboarding.js && node --check src/overview.js && node --check src/deploy-commands.js && node --check src/storage.js"
   },
   "engines": {
     "node": ">=20"
