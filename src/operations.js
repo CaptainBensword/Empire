@@ -3,6 +3,8 @@
 const crypto = require('node:crypto');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const { readJson, writeJson } = require('./storage');
+const { definitions: caseDefinitions, handleCommand: handleCaseCommand } = require('./cases');
+const { definitions: suggestionDefinitions, handleCommand: handleSuggestionCommand } = require('./suggestions');
 
 const STAFF_RANKS = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper'];
 const STAFF_ACCESS_ROLES = [...STAFF_RANKS, 'Developer', 'Event Team'];
@@ -69,7 +71,9 @@ const definitions = [
       .addStringOption(option => option.setName('notes').setDescription('Agenda or details').setMaxLength(800)))
     .addSubcommand(sub => sub.setName('list').setDescription('List upcoming staff meetings'))
     .addSubcommand(sub => sub.setName('cancel').setDescription('Cancel a planned staff meeting')
-      .addStringOption(option => option.setName('id').setDescription('Meeting ID').setRequired(true).setMaxLength(12)))
+      .addStringOption(option => option.setName('id').setDescription('Meeting ID').setRequired(true).setMaxLength(12))),
+  ...caseDefinitions,
+  ...suggestionDefinitions
 ];
 
 function makeEmbed(title, description) {
@@ -515,6 +519,8 @@ async function handleCommand(interaction, client) {
   if (interaction.commandName === 'directory') return handleDirectory(interaction);
   if (interaction.commandName === 'task') return handleTasks(interaction);
   if (interaction.commandName === 'meeting') return handleMeetings(interaction);
+  if (interaction.commandName === 'case') return handleCaseCommand(interaction);
+  if (interaction.commandName === 'suggest') return handleSuggestionCommand(interaction);
   return null;
 }
 
