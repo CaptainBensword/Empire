@@ -5,6 +5,7 @@ const { SlashCommandBuilder, EmbedBuilder, ChannelType, PermissionFlagsBits } = 
 const { readJson, writeJson } = require('./storage');
 
 const STAFF_ROLES = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper', 'Developer', 'Event Team'];
+const EVENT_PUBLISH_ROLES = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Event Team'];
 const LEAD_ROLES = ['Owner', 'Co Owner', 'Admin'];
 
 const definitions = [
@@ -61,7 +62,23 @@ async function handleCommand(interaction) {
   const events = await readJson(filename, []);
 
   if (sub === 'list') {
-    if (!hasRole(actor, ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Event Team'])) {
+    const upcoming = events.filter(item => !item.cancelled && Date.parse(item.startsAt) >= Date.now())
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).slice(0, 15);
+    const description = upcoming.length
+      ? upcoming.map(item => {
+        const unix = Math.floor(Date.parse(item.startsAt) / 1000);
+        return '**' + item.id + ' · ' + item.title + '**\n<t:' + unix + ':F> · <t:' + unix + ':R> · <#' + item.channelId + '>';
+      }).join('\n\n')
+      : 'No upcoming events have been recorded.';
+    return interaction.reply({ embeds: [makeEmbed('Upcoming Talon events', description)], ephemeral: true });
+  }
+
+  if (!hasRole(actor, STAFF_ROLES)) {
+    return interaction.reply({ content: 'Event planning is available to Talon staff only.', ephemeral: true });
+  }
+
+  if (sub === 'create') {
+    if (!hasRole(actor, EVENT_PUBLISH_ROLES)) {
       return interaction.reply({ content: 'Only Talon leads, Elite Staff, or the Event Team can publish events.', ephemeral: true });
     }
 
@@ -113,47 +130,35 @@ async function handleCommand(interaction) {
     });
   }
 
-  if (sub === 'list') {
-    const upcoming = events.filter(item => !item.cancelled && Date.parse(item.startsAt) >= Date.now())
-      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).slice(0, 15);
-    const description = upcoming.length
-      ? upcoming.map(item => {
-        const unix = Math.floor(Date.parse(item.startsAt) / 1000);
-        return '**' + item.id + ' · ' + item.title + '**\n<t:' + unix + ':F> · <t:' + unix + ':R> · <#' + item.channelId + '>';
-      }).join('\n\n')
-      : 'No upcoming events have been recorded.';
-    return interaction.reply({ embeds: [makeEmbed('Upcoming Talon events', description)], ephemeral: true });
-  }
-
-  if (!hasRole(actor, STAFF_ROLES)) {
-    return interaction.reply({ content: 'Event planning is available to Talon staff only.', ephemeral: true });
-  }
-
-  if (sub === 'create') {
-  const item = events.find(entry => entry.id === id);
-  if (!item) return interaction.reply({ content: 'I could not find event ' + id + '.', ephemeral: true });
-  if (item.createdBy !== interaction.user.id && !hasRole(actor, LEAD_ROLES) && !hasRole(actor, ['Event Team'])) {
-    return interaction.reply({ content: 'Only the event organizer, Event Team, or a Talon lead can cancel this event.', ephemeral: true });
-  }
-  if (item.cancelled) return interaction.reply({ content: 'That event is already cancelled.', ephemeral: true });
-
-  item.cancelled = true;
-  item.cancelledAt = new Date().toISOString();
-  await writeJson(filename, events);
-
-  const channel = await interaction.client.channels.fetch(item.channelId).catch(() => null);
-  if (channel && channel.isTextBased() && item.messageId) {
-    const message = await channel.messages.fetch(item.messageId).catch(() => null);
-    if (message) {
-      await message.edit({
-        embeds: [makeEmbed('Event cancelled · ' + item.title, 'This event has been cancelled by the Talon team. Event ID: ' + item.id, 0x8794A3)],
-        allowedMentions: { parse: [] }
-      }).catch(() => {});
+  if (sub === 'cancel') {
+    const id = interaction.options.getString('id', true).toUpperCase();
+    const item = events.find(entry => entry.id === id);
+    if (!item) return interaction.reply({ content: 'I could not find event ' + id + '.', ephemeral: true });
+    if (item.createdBy !== interaction.user.id && !hasRole(actor, LEAD_ROLES) && !hasRole(actor, ['Event Team'])) {
+      return interaction.reply({ content: 'Only the event organizer, Event Team, or a Talon lead can cancel this event.', ephemeral: true });
     }
+    if (item.cancelled) return interaction.reply({ content: 'That event is already cancelled.', ephemeral: true });
+
+    item.cancelled = true;
+    item.cancelledAt = new Date().toISOString();
+    await writeJson(filename, events);
+
+    const channel = await interaction.client.channels.fetch(item.channelId).catch(() => null);
+    if (channel && channel.isTextBased() && channel.messages && item.messageId) {
+      const message = await channel.messages.fetch(item.messageId).catch(() => null);
+      if (message) {
+        await message.edit({
+          embeds: [makeEmbed('Event cancelled · ' + item.title, 'This event has been cancelled by the Talon team. Event ID: ' + item.id, 0x8794A3)],
+          allowedMentions: { parse: [] }
+        }).catch(() => {});
+      }
+    }
+
+    await audit(interaction.client, 'Event ' + id + ' cancelled by ' + interaction.user.tag + '.');
+    return interaction.reply({ content: 'Event ' + id + ' has been cancelled.', ephemeral: true });
   }
 
-  await audit(interaction.client, 'Event ' + id + ' cancelled by ' + interaction.user.tag + '.');
-  return interaction.reply({ content: 'Event ' + id + ' has been cancelled.', ephemeral: true });
+  return interaction.reply({ content: 'Unknown event action.', ephemeral: true });
 }
 
 module.exports = { definitions, handleCommand };
