@@ -64,6 +64,10 @@ Empire connects the public Talon community with the private staff headquarters. 
 | `/kudos give` | Recognizes a staff contribution |
 | `/kudos recent` | Shows recent staff recognition |
 | `/kudos member` | Shows recognition for a staff member |
+| `/onboard start` | Starts a checklist for a new staff member; leads only |
+| `/onboard view` | Views onboarding progress |
+| `/onboard complete` | Marks one of your onboarding steps complete |
+| `/onboard reset` | Resets a checklist; leads only |
 | `/report` | Sends a private report to the configured moderation channel |
 | `/announce` | Posts an official announcement (Manage Server) |
 | `/setup-check` | Checks Empire's configuration |
@@ -143,7 +147,7 @@ The bot does not need Administrator permission. Its role must be above the staff
 
 ## Data and persistence
 
-Each server's project, task, meeting, case, suggestion, application, event, handbook, leave, and kudos data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
+Each server's project, task, meeting, case, suggestion, application, event, handbook, leave, kudos, and onboarding data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
 
 ## Security and privacy
 
