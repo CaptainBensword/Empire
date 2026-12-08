@@ -207,6 +207,9 @@ async function handleRank(interaction, client) {
     if (!mainGuild || !staffGuild) {
       return interaction.reply({ content: 'Empire must be installed in both servers before they can be connected.', ephemeral: true });
     }
+    if (![mainGuildId, staffGuildId].includes(interaction.guild.id)) {
+      return interaction.reply({ content: 'Run this setup from the owner account of either connected Talon server.', ephemeral: true });
+    }
 
     const existingSettings = await readJson('settings.json', {});
     await writeJson('settings.json', { ...existingSettings, mainGuildId, staffGuildId });
