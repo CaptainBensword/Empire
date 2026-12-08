@@ -117,7 +117,7 @@ async function handleCommand(interaction, client) {
     });
   }
 
-  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application', 'event', 'broadcast', 'handbook', 'leave', 'kudos', 'onboard'].includes(commandName)) {
+  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application', 'event', 'broadcast', 'handbook', 'leave', 'kudos', 'onboard', 'overview'].includes(commandName)) {
     return handleOperationCommand(interaction, client);
   }
 
@@ -168,7 +168,8 @@ async function handleCommand(interaction, client) {
       '**/onboard start** — Start a new staff checklist (leads)',
       '**/onboard view** — View onboarding progress',
       '**/onboard complete** — Complete an onboarding step',
-      '**/onboard reset** — Reset a checklist (leads)'
+      '**/onboard reset** — Reset a checklist (leads)',
+      '**/overview** — View the staff operations dashboard'
     ];
     return interaction.reply({
       embeds: [makeEmbed('Empire command guide', lines.join('\n'))],
