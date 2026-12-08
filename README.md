@@ -4,7 +4,7 @@
 
 > Build Your Empire.
 
-Empire connects the public Talon community with the private staff headquarters. It provides staff tools, project tracking, rank checks, task coordination, meeting records, moderation cases, suggestions, announcements, and reports.
+Empire connects the public Talon community with the private staff headquarters. It provides staff tools, project tracking, rank checks and synchronization, tasks, meetings, moderation cases, suggestions, staff applications, events, official broadcasts, a handbook, and leave requests.
 
 ## Commands
 
@@ -52,6 +52,15 @@ Empire connects the public Talon community with the private staff headquarters. 
 | `/event cancel` | Cancels an event and updates its announcement |
 | `/broadcast configure` | Connects announcement channels in Main Talon and Talon Staff |
 | `/broadcast send` | Publishes one announcement to both servers; Owner, Co Owner, or Admin only |
+| `/handbook list` | Lists staff handbook sections |
+| `/handbook view` | Reads a handbook section |
+| `/handbook set` | Creates or updates a handbook section; leads only |
+| `/handbook remove` | Removes a handbook section; leads only |
+| `/leave request` | Submits a staff leave request |
+| `/leave status` | Checks your latest leave request |
+| `/leave list` | Lists leave requests; leads only |
+| `/leave review` | Approves or declines a request; leads only |
+| `/leave cancel` | Cancels a pending request |
 | `/report` | Sends a private report to the configured moderation channel |
 | `/announce` | Posts an official announcement (Manage Server) |
 | `/setup-check` | Checks Empire's configuration |
@@ -92,7 +101,7 @@ The workflow registers Empire's commands globally, so they are available in both
 | `GUILD_IDS` | No | Comma-separated server IDs for fast test registration |
 | `GUILD_ID` | No | Legacy single-server ID for test registration |
 | `REPORT_CHANNEL_ID` | No | Channel where `/report` submissions are delivered |
-| `AUDIT_LOG_CHANNEL_ID` | No | Optional channel for task and rank-sync audit messages |
+| `AUDIT_LOG_CHANNEL_ID` | No | Optional channel for task, rank-sync, application, event, and staff-admin audit messages |
 | `DATA_DIRECTORY` | No | Persistent directory for project data; defaults to `./data` |
 
 ## Rank sync setup
@@ -101,10 +110,17 @@ The workflow registers Empire's commands globally, so they are available in both
 2. Give Empire **Manage Roles** in both servers.
 3. Move Empire's bot role above the eight staff roles in Talon Staff.
 4. A server owner runs `/rank configure` once, supplying the Main Talon server ID and Talon Staff server ID.
-5. A server owner runs `/broadcast configure` and supplies the announcement channel IDs from each server.
-6. In Talon Staff, use `/rank sync-preview` to inspect a proposed change, then `/rank sync-confirm` to apply it.
+5. In Talon Staff, use `/rank sync-preview` to inspect a proposed change, then `/rank sync-confirm` to apply it.
+6. After testing manual sync, a Talon lead can run `/rank auto-sync enabled:true` to mirror later rank changes automatically. It is off by default.
 
-Rank synchronization matches role names (case-insensitive), uses the highest role in the listed order, and changes only the eight named staff rank roles in Talon Staff. It does not replace other member roles. It will not remove existing staff ranks when Main Talon has no rank assigned.
+Rank synchronization matches role names case-insensitively, uses this order from highest to lowest: Owner, Co Owner, Admin, Elite Staff, Staff, Sr Moderator, Moderator, Helper. It changes only those eight named staff rank roles in Talon Staff and leaves department or unrelated roles alone. It will not remove existing staff ranks when Main Talon has no rank assigned.
+
+## Cross-server broadcast setup
+
+1. Run `/rank configure` from the owner account of either linked server.
+2. Run `/broadcast configure` and provide the announcement channel IDs from Main Talon and Talon Staff.
+3. Give Empire Send Messages and Embed Links in both channels.
+4. Owner, Co Owner, or Admin can use `/broadcast send` to publish to both.
 
 ## Staff directory setup
 
@@ -120,20 +136,20 @@ Invite Empire with the `bot` and `applications.commands` scopes. Grant only the 
 - Read Message History
 - Manage Roles (for rank synchronization)
 
-The bot does not need Administrator permission. Its role must be above the staff roles it needs to manage. It also needs Send Messages and Embed Links in the configured event and announcement channels.
+The bot does not need Administrator permission. Its role must be above the staff roles it needs to manage.
 
 ## Data and persistence
 
-Each server's project, task, meeting, case, suggestion, application, and event data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
+Each server's project, task, meeting, case, suggestion, application, event, handbook, and leave data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
 
-## Security
+## Security and privacy
 
 - Never commit `.env`.
 - Never paste your bot token into chat, an issue, or a public repository.
 - Store secrets in your hosting provider's environment-variable or secrets settings.
-- Keep the case-management and report channels private to authorized moderators.
-- Application responses are private; only the applicant and staff reviewers should see them.
-- Staff case, task, and meeting responses are ephemeral in Discord; suggestion submissions acknowledge privately to the submitter.
+- Keep case-management, report, and audit-log channels private to the appropriate staff.
+- Leave requests only ask for dates and an optional general note. Do not include private medical or sensitive personal details.
+- Application review responses are visible to the applicant.
 
 ## Validation
 
