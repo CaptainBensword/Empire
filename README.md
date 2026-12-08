@@ -41,6 +41,11 @@ Empire connects the public Talon community with the private staff headquarters. 
 | `/suggest list` | Lets staff browse the suggestion queue |
 | `/suggest view` | Lets staff inspect a suggestion |
 | `/suggest review` | Lets staff record a decision and optional response |
+| `/apply submit` | Lets members apply to help with Talon |
+| `/apply status` | Lets applicants check their latest application |
+| `/application list` | Lets staff browse applications |
+| `/application view` | Lets staff read an application |
+| `/application review` | Lets staff record an application decision |
 | `/report` | Sends a private report to the configured moderation channel |
 | `/announce` | Posts an official announcement (Manage Server) |
 | `/setup-check` | Checks Empire's configuration |
@@ -112,7 +117,7 @@ The bot does not need Administrator permission. Its role must be above the staff
 
 ## Data and persistence
 
-Each server's project, task, meeting, case, and suggestion data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
+Each server's project, task, meeting, case, suggestion, and application data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
 
 ## Security
 
@@ -120,6 +125,7 @@ Each server's project, task, meeting, case, and suggestion data is stored in sep
 - Never paste your bot token into chat, an issue, or a public repository.
 - Store secrets in your hosting provider's environment-variable or secrets settings.
 - Keep the case-management and report channels private to authorized moderators.
+- Application responses are private; only the applicant and staff reviewers should see them.
 - Staff case, task, and meeting responses are ephemeral in Discord; suggestion submissions acknowledge privately to the submitter.
 
 ## Validation
