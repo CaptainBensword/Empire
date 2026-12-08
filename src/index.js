@@ -4,6 +4,7 @@ require('dotenv').config();
 
 const { Client, GatewayIntentBits, Events } = require('discord.js');
 const { handleCommand } = require('./commands');
+const { syncStaffRankFromMain } = require('./operations');
 
 if (!process.env.DISCORD_TOKEN) {
   console.error('Missing DISCORD_TOKEN. Add it to your hosting environment or local .env file.');
@@ -17,6 +18,14 @@ const client = new Client({
 client.once(Events.ClientReady, readyClient => {
   console.log('Empire is online as ' + readyClient.user.tag);
   console.log('Connected to ' + readyClient.guilds.cache.size + ' server(s).');
+});
+
+client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+  try {
+    await syncStaffRankFromMain(client, oldMember, newMember);
+  } catch (error) {
+    console.error('Automatic rank sync failed:', error);
+  }
 });
 
 client.on(Events.InteractionCreate, async interaction => {
