@@ -1,0 +1,16 @@
+{
+  "name": "empire-discord-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Empire — Talon's staff management and community operations bot.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "commands:deploy": "node src/deploy-commands.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "discord.js": "^14.21.0",
+    "dotenv": "^16.4.7"
+  }
+}
