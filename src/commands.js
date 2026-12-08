@@ -137,6 +137,7 @@ async function handleCommand(interaction, client) {
       '**/rank configure** — Connect the two servers (server owner)',
       '**/rank sync-preview** — Preview a rank sync',
       '**/rank sync-confirm** — Apply a rank sync (Owner / Co Owner / Admin)',
+      '**/rank auto-sync** — Enable or disable automatic rank mirroring (Owner / Co Owner / Admin)',
       '**/directory** — Browse the staff directory',
       '**/task** — Create, assign, and track staff tasks',
       '**/meeting** — Record and manage staff meetings',
