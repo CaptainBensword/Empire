@@ -8,6 +8,7 @@ const {
 } = require('discord.js');
 
 const { readJson, writeJson } = require('./storage');
+const { definitions: operationDefinitions, handleCommand: handleOperationCommand } = require('./operations');
 
 const STAFF_RANKS = [
   'Owner',
@@ -92,7 +93,8 @@ const definitions = [
   new SlashCommandBuilder()
     .setName('setup-check')
     .setDescription('Check Empire’s configuration')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  ...operationDefinitions
 ];
 
 function makeEmbed(title, description) {
@@ -115,6 +117,10 @@ async function handleCommand(interaction, client) {
     });
   }
 
+  if (['rank', 'directory', 'task', 'meeting'].includes(commandName)) {
+    return handleOperationCommand(interaction, client);
+  }
+
   if (commandName === 'help') {
     const lines = [
       '**/status** — Check Empire’s connection',
@@ -125,7 +131,15 @@ async function handleCommand(interaction, client) {
       '**/projects remove** — Remove a project (Manage Server)',
       '**/report** — Send a private report to moderators',
       '**/announce** — Publish an official announcement (Manage Server)',
-      '**/setup-check** — Check the bot configuration (Manage Server)'
+      '**/setup-check** — Check the bot configuration (Manage Server)',
+      '**/rank view** — View a member’s rank',
+      '**/rank audit** — Compare ranks between both Talon servers',
+      '**/rank configure** — Connect the two servers (server owner)',
+      '**/rank sync-preview** — Preview a rank sync',
+      '**/rank sync-confirm** — Apply a rank sync (Owner / Co Owner / Admin)',
+      '**/directory** — Browse the staff directory',
+      '**/task** — Create, assign, and track staff tasks',
+      '**/meeting** — Record and manage staff meetings'
     ];
     return interaction.reply({
       embeds: [makeEmbed('Empire command guide', lines.join('\n'))],
