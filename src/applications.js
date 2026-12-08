@@ -39,7 +39,7 @@ const definitions = [
     .addSubcommand(sub => sub.setName('review').setDescription('Update an application decision')
       .addStringOption(option => option.setName('id').setDescription('Application ID').setRequired(true).setMaxLength(12))
       .addStringOption(option => option.setName('status').setDescription('New status').setRequired(true).addChoices(...APPLICATION_STATUSES))
-      .addStringOption(option => option.setName('note').setDescription('Optional private review note').setMaxLength(600)))
+      .addStringOption(option => option.setName('note').setDescription('Optional response shown to the applicant').setMaxLength(600)))
 ];
 
 function makeEmbed(title, description) {
