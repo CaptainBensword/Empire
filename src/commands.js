@@ -162,7 +162,8 @@ async function handleCommand(interaction, client) {
 
   if (commandName === 'projects') {
     const subcommand = interaction.options.getSubcommand();
-    const projects = await readJson('projects.json', []);
+    const projectFile = 'projects-' + guild.id + '.json';
+    const projects = await readJson(projectFile, []);
 
     if (subcommand === 'list') {
       if (projects.length === 0) {
@@ -200,7 +201,7 @@ async function handleCommand(interaction, client) {
 
       const now = new Date().toISOString();
       projects.push({ name, description, status, createdAt: now, updatedAt: now });
-      await writeJson('projects.json', projects);
+      await writeJson(projectFile, projects);
 
       return interaction.reply({
         embeds: [makeEmbed('Project added', '**' + name + '** has been added with status **' + status + '**.')],
@@ -219,7 +220,7 @@ async function handleCommand(interaction, client) {
       const status = interaction.options.getString('status', true);
       projects[index].status = status;
       projects[index].updatedAt = new Date().toISOString();
-      await writeJson('projects.json', projects);
+      await writeJson(projectFile, projects);
 
       return interaction.reply({
         embeds: [makeEmbed('Project updated', '**' + projects[index].name + '** is now **' + status + '**.')],
@@ -229,7 +230,7 @@ async function handleCommand(interaction, client) {
 
     if (subcommand === 'remove') {
       const removed = projects.splice(index, 1)[0];
-      await writeJson('projects.json', projects);
+      await writeJson(projectFile, projects);
       return interaction.reply({
         embeds: [makeEmbed('Project removed', '**' + removed.name + '** has been removed from the project board.')],
         ephemeral: true
