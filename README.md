@@ -68,6 +68,7 @@ Empire connects the public Talon community with the private staff headquarters. 
 | `/onboard view` | Views onboarding progress |
 | `/onboard complete` | Marks one of your onboarding steps complete |
 | `/onboard reset` | Resets a checklist; leads only |
+| `/overview` | Shows open work, moderation, staffing, community, and schedule counts |
 | `/report` | Sends a private report to the configured moderation channel |
 | `/announce` | Posts an official announcement (Manage Server) |
 | `/setup-check` | Checks Empire's configuration |
