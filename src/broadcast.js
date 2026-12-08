@@ -54,10 +54,10 @@ async function handleCommand(interaction, client) {
     const mainChannel = await client.channels.fetch(mainChannelId).catch(() => null);
     const staffChannel = await client.channels.fetch(staffChannelId).catch(() => null);
 
-    if (!mainChannel || !mainChannel.isTextBased() || mainChannel.guildId !== settings.mainGuildId) {
+    if (!mainChannel || !mainChannel.isTextBased() || typeof mainChannel.send !== 'function' || mainChannel.guildId !== settings.mainGuildId) {
       return interaction.reply({ content: 'The Main Talon channel ID is invalid or belongs to the wrong server.', ephemeral: true });
     }
-    if (!staffChannel || !staffChannel.isTextBased() || staffChannel.guildId !== settings.staffGuildId) {
+    if (!staffChannel || !staffChannel.isTextBased() || typeof staffChannel.send !== 'function' || staffChannel.guildId !== settings.staffGuildId) {
       return interaction.reply({ content: 'The Talon Staff channel ID is invalid or belongs to the wrong server.', ephemeral: true });
     }
 
@@ -83,7 +83,7 @@ async function handleCommand(interaction, client) {
   const mainChannel = await client.channels.fetch(settings.mainAnnouncementChannelId).catch(() => null);
   const staffChannel = await client.channels.fetch(settings.staffAnnouncementChannelId).catch(() => null);
   const channels = [mainChannel, staffChannel];
-  if (channels.some(channel => !channel || !channel.isTextBased() || !channel.send)) {
+  if (channels.some(channel => !channel || !channel.isTextBased() || typeof channel.send !== 'function')) {
     return interaction.reply({ content: 'One of the configured announcement channels is unavailable. Run /broadcast configure again.', ephemeral: true });
   }
 
@@ -108,16 +108,18 @@ async function handleCommand(interaction, client) {
     });
   }
 
-  try {
-    await Promise.all(channels.map(channel => channel.send({
-      embeds: [announcement],
-      allowedMentions: { parse: [] }
-    })));
-  } catch (error) {
-    return interaction.reply({
-      content: 'Discord did not accept the announcement in both channels. Check bot permissions and channel access.',
-      ephemeral: true
-    });
+  const posted = [];
+  for (const channel of channels) {
+    try {
+      await channel.send({ embeds: [announcement], allowedMentions: { parse: [] } });
+      posted.push(channel.name || channel.id);
+    } catch (error) {
+      const partial = posted.length ? ' It was already posted to: ' + posted.join(', ') + '.' : ' Nothing was posted.';
+      return interaction.reply({
+        content: 'Empire could not post to ' + (channel.name || channel.id) + '. Check its permissions.' + partial,
+        ephemeral: true
+      });
+    }
   }
 
   const auditId = process.env.AUDIT_LOG_CHANNEL_ID;
