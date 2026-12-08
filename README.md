@@ -46,6 +46,11 @@ Empire connects the public Talon community with the private staff headquarters. 
 | `/application list` | Lets staff browse applications |
 | `/application view` | Lets staff read an application |
 | `/application review` | Lets staff record an application decision |
+| `/event list` | Lists upcoming public Talon events |
+| `/event create` | Publishes an event announcement to a selected channel |
+| `/event cancel` | Cancels an event and updates its announcement |
+| `/broadcast configure` | Connects announcement channels in Main Talon and Talon Staff |
+| `/broadcast send` | Publishes one announcement to both servers; Owner, Co Owner, or Admin only |
 | `/report` | Sends a private report to the configured moderation channel |
 | `/announce` | Posts an official announcement (Manage Server) |
 | `/setup-check` | Checks Empire's configuration |
@@ -95,7 +100,8 @@ The workflow registers Empire's commands globally, so they are available in both
 2. Give Empire **Manage Roles** in both servers.
 3. Move Empire's bot role above the eight staff roles in Talon Staff.
 4. A server owner runs `/rank configure` once, supplying the Main Talon server ID and Talon Staff server ID.
-5. In Talon Staff, use `/rank sync-preview` to inspect a proposed change, then `/rank sync-confirm` to apply it.
+5. A server owner runs `/broadcast configure` and supplies the announcement channel IDs from each server.
+6. In Talon Staff, use `/rank sync-preview` to inspect a proposed change, then `/rank sync-confirm` to apply it.
 
 Rank synchronization matches role names (case-insensitive), uses the highest role in the listed order, and changes only the eight named staff rank roles in Talon Staff. It does not replace other member roles. It will not remove existing staff ranks when Main Talon has no rank assigned.
 
@@ -113,11 +119,11 @@ Invite Empire with the `bot` and `applications.commands` scopes. Grant only the 
 - Read Message History
 - Manage Roles (for rank synchronization)
 
-The bot does not need Administrator permission. Its role must be above the staff roles it needs to manage.
+The bot does not need Administrator permission. Its role must be above the staff roles it needs to manage. It also needs Send Messages and Embed Links in the configured event and announcement channels.
 
 ## Data and persistence
 
-Each server's project, task, meeting, case, suggestion, and application data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
+Each server's project, task, meeting, case, suggestion, application, and event data is stored in separate JSON files inside `DATA_DIRECTORY`. The hosting service must provide persistent storage or those records may reset when the bot is redeployed.
 
 ## Security
 
