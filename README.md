@@ -66,7 +66,7 @@ The bot does not need Administrator permission.
 - Never commit `.env`.
 - Never paste your bot token into chat, an issue, or a public repository.
 - Store secrets in your hosting provider's environment-variable or secrets settings.
-- The project list is stored in `data/projects.json`. Use a host with persistent storage or the list may reset when the instance is rebuilt.
+- Each server's project list is stored separately in `data/projects-SERVER_ID.json`. Use a host with persistent storage or the lists may reset when the instance is rebuilt.
 
 ## Development notes
 
