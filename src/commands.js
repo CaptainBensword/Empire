@@ -117,7 +117,7 @@ async function handleCommand(interaction, client) {
     });
   }
 
-  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application', 'event', 'broadcast'].includes(commandName)) {
+  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application', 'event', 'broadcast', 'handbook', 'leave'].includes(commandName)) {
     return handleOperationCommand(interaction, client);
   }
 
@@ -154,7 +154,14 @@ async function handleCommand(interaction, client) {
       '**/event create** — Publish an event announcement',
       '**/event cancel** — Cancel an event',
       '**/broadcast configure** — Set announcement channels in both servers',
-      '**/broadcast send** — Publish an official announcement to both servers'
+      '**/broadcast send** — Publish an official announcement to both servers',
+      '**/handbook list/view** — Read handbook sections',
+      '**/handbook set/remove** — Edit handbook sections (leads)',
+      '**/leave request** — Submit a staff leave request',
+      '**/leave status** — Check your latest leave request',
+      '**/leave list** — Review pending requests (leads)',
+      '**/leave review** — Approve or decline a request (leads)',
+      '**/leave cancel** — Cancel a pending request'
     ];
     return interaction.reply({
       embeds: [makeEmbed('Empire command guide', lines.join('\n'))],
