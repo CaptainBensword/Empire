@@ -8,6 +8,8 @@ const { definitions: suggestionDefinitions, handleCommand: handleSuggestionComma
 const { definitions: applicationDefinitions, handleCommand: handleApplicationCommand } = require('./applications');
 const { definitions: eventDefinitions, handleCommand: handleEventCommand } = require('./events');
 const { definitions: broadcastDefinitions, handleCommand: handleBroadcastCommand } = require('./broadcast');
+const { definitions: handbookDefinitions, handleCommand: handleHandbookCommand } = require('./handbook');
+const { definitions: leaveDefinitions, handleCommand: handleLeaveCommand } = require('./leave');
 
 const STAFF_RANKS = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper'];
 const STAFF_ACCESS_ROLES = [...STAFF_RANKS, 'Developer', 'Event Team'];
@@ -81,7 +83,9 @@ const definitions = [
   ...suggestionDefinitions,
   ...applicationDefinitions,
   ...eventDefinitions,
-  ...broadcastDefinitions
+  ...broadcastDefinitions,
+  ...handbookDefinitions,
+  ...leaveDefinitions
 ];
 
 function makeEmbed(title, description) {
@@ -561,6 +565,8 @@ async function handleCommand(interaction, client) {
   if (['apply', 'application'].includes(interaction.commandName)) return handleApplicationCommand(interaction);
   if (interaction.commandName === 'event') return handleEventCommand(interaction);
   if (interaction.commandName === 'broadcast') return handleBroadcastCommand(interaction, client);
+  if (interaction.commandName === 'handbook') return handleHandbookCommand(interaction);
+  if (interaction.commandName === 'leave') return handleLeaveCommand(interaction);
   return null;
 }
 
