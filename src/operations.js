@@ -33,7 +33,9 @@ const definitions = [
     .addSubcommand(sub => sub.setName('sync-preview').setDescription('Preview a rank sync from Main Talon to Talon Staff')
       .addUserOption(option => option.setName('member').setDescription('Member to preview').setRequired(true)))
     .addSubcommand(sub => sub.setName('sync-confirm').setDescription('Apply the rank sync shown by sync-preview')
-      .addUserOption(option => option.setName('member').setDescription('Member to synchronize').setRequired(true))),
+      .addUserOption(option => option.setName('member').setDescription('Member to synchronize').setRequired(true)))
+    .addSubcommand(sub => sub.setName('auto-sync').setDescription('Enable or disable automatic Main Talon rank syncing')
+      .addBooleanOption(option => option.setName('enabled').setDescription('Turn automatic rank sync on or off').setRequired(true))),
 
   new SlashCommandBuilder()
     .setName('directory')
@@ -215,6 +217,31 @@ async function handleRank(interaction, client) {
     await writeJson('settings.json', { ...existingSettings, mainGuildId, staffGuildId });
     return interaction.reply({
       embeds: [makeEmbed('Talon servers connected', 'Main Talon and Talon Staff have been saved. Main Talon is now the source of truth for staff ranks.')],
+      ephemeral: true
+    });
+  }
+
+  if (sub === 'auto-sync') {
+    const actor = await getActor(interaction);
+    if (!canManageRanks(actor)) {
+      return interaction.reply({ content: 'Only Owner, Co Owner, or Admin can change automatic rank syncing.', ephemeral: true });
+    }
+    const settings = await readJson('settings.json', {});
+    if (!settings.mainGuildId || !settings.staffGuildId) {
+      return interaction.reply({ content: 'Connect Main Talon and Talon Staff first with /rank configure.', ephemeral: true });
+    }
+    if (![settings.mainGuildId, settings.staffGuildId].includes(interaction.guild.id)) {
+      return interaction.reply({ content: 'Run this command inside one of the connected Talon servers.', ephemeral: true });
+    }
+    settings.autoRankSyncEnabled = interaction.options.getBoolean('enabled', true);
+    await writeJson('settings.json', settings);
+    return interaction.reply({
+      embeds: [makeEmbed(
+        'Automatic rank sync ' + (settings.autoRankSyncEnabled ? 'enabled' : 'disabled'),
+        settings.autoRankSyncEnabled
+          ? 'Changes to the eight staff rank roles in Main Talon will be mirrored in Talon Staff. Other roles are not touched.'
+          : 'Empire will no longer mirror rank changes automatically. Manual preview and confirmation commands remain available.'
+      )],
       ephemeral: true
     });
   }
@@ -537,4 +564,73 @@ async function handleCommand(interaction, client) {
   return null;
 }
 
-module.exports = { definitions, handleCommand };
+
+
+const rankSyncQueues = new Map();
+
+async function performAutomaticRankSync(client, sourceGuildId, userId) {
+  const settings = await readJson('settings.json', {});
+  if (!settings.autoRankSyncEnabled || sourceGuildId !== settings.mainGuildId) return;
+
+  const preview = await rankPreview(client, userId);
+  if (preview.error) {
+    await writeAuditLog(client, 'Automatic rank sync could not run for ' + userId + ': ' + preview.error);
+    return;
+  }
+
+  if (!preview.sourceRank || !preview.desiredRole) {
+    await writeAuditLog(client, 'Automatic rank sync skipped for ' + userId + ': no staff rank was assigned in Main Talon.');
+    return;
+  }
+
+  const botMember = preview.setup.staffGuild.members.me;
+  const managedIds = STAFF_RANKS
+    .map(name => roleByName(preview.setup.staffGuild, name))
+    .filter(Boolean)
+    .map(role => role.id);
+  const toRemove = preview.targetMember.roles.cache.filter(role =>
+    managedIds.includes(role.id) && role.id !== preview.desiredRole.id);
+
+  try {
+    for (const role of toRemove.values()) {
+      if (botMember.roles.highest.position <= role.position) {
+        await writeAuditLog(client, 'Automatic rank sync blocked for ' + userId + ': Empire cannot manage the ' + role.name + ' role.');
+        return;
+      }
+    }
+    if (toRemove.size) {
+      await preview.targetMember.roles.remove([...toRemove.keys()], 'Empire automatic rank sync from Main Talon');
+    }
+    if (!preview.targetMember.roles.cache.has(preview.desiredRole.id)) {
+      await preview.targetMember.roles.add(preview.desiredRole, 'Empire automatic rank sync from Main Talon');
+    }
+    await writeAuditLog(client, 'Automatically synchronized ' + userId + ' to ' + preview.sourceRank + ' in Talon Staff.');
+  } catch (error) {
+    await writeAuditLog(client, 'Automatic rank sync failed for ' + userId + ': Discord rejected a role update.');
+  }
+}
+
+async function syncStaffRankFromMain(client, oldMember, newMember) {
+  if (!newMember || !newMember.guild) return;
+  const settings = await readJson('settings.json', {});
+  if (!settings.autoRankSyncEnabled || newMember.guild.id !== settings.mainGuildId) return;
+
+  const oldRank = primaryRank(oldMember);
+  const newRank = primaryRank(newMember);
+  if (oldRank === newRank) return;
+
+  const userId = newMember.id;
+  const previous = rankSyncQueues.get(userId) || Promise.resolve();
+  const next = previous.catch(() => {}).then(() =>
+    performAutomaticRankSync(client, newMember.guild.id, userId)
+  );
+  rankSyncQueues.set(userId, next);
+
+  try {
+    await next;
+  } finally {
+    if (rankSyncQueues.get(userId) === next) rankSyncQueues.delete(userId);
+  }
+}
+
+module.exports = { definitions, handleCommand, syncStaffRankFromMain };
