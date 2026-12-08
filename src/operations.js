@@ -5,6 +5,7 @@ const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('disc
 const { readJson, writeJson } = require('./storage');
 const { definitions: caseDefinitions, handleCommand: handleCaseCommand } = require('./cases');
 const { definitions: suggestionDefinitions, handleCommand: handleSuggestionCommand } = require('./suggestions');
+const { definitions: applicationDefinitions, handleCommand: handleApplicationCommand } = require('./applications');
 
 const STAFF_RANKS = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper'];
 const STAFF_ACCESS_ROLES = [...STAFF_RANKS, 'Developer', 'Event Team'];
@@ -73,7 +74,8 @@ const definitions = [
     .addSubcommand(sub => sub.setName('cancel').setDescription('Cancel a planned staff meeting')
       .addStringOption(option => option.setName('id').setDescription('Meeting ID').setRequired(true).setMaxLength(12))),
   ...caseDefinitions,
-  ...suggestionDefinitions
+  ...suggestionDefinitions,
+  ...applicationDefinitions
 ];
 
 function makeEmbed(title, description) {
@@ -521,6 +523,7 @@ async function handleCommand(interaction, client) {
   if (interaction.commandName === 'meeting') return handleMeetings(interaction);
   if (interaction.commandName === 'case') return handleCaseCommand(interaction);
   if (interaction.commandName === 'suggest') return handleSuggestionCommand(interaction);
+  if (['apply', 'application'].includes(interaction.commandName)) return handleApplicationCommand(interaction);
   return null;
 }
 
