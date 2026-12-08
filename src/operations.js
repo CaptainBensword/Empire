@@ -96,11 +96,11 @@ function hasAnyRole(member, names) {
 }
 
 function canUseStaffTools(member) {
-  return Boolean(member && hasAnyRole(member, STAFF_ACCESS_ROLES));
+  return Boolean(member && (member.id === member.guild.ownerId || hasAnyRole(member, STAFF_ACCESS_ROLES)));
 }
 
 function canManageRanks(member) {
-  return Boolean(member && hasAnyRole(member, LEAD_ROLES));
+  return Boolean(member && (member.id === member.guild.ownerId || hasAnyRole(member, LEAD_ROLES)));
 }
 
 async function getActor(interaction) {
@@ -370,7 +370,7 @@ async function handleTasks(interaction) {
       return interaction.reply({ content: 'Tasks can only be assigned to members with a Talon staff or department role.', ephemeral: true });
     }
     const due = interaction.options.getString('due');
-    if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) {
+    if (due && (!/^\d{4}-\d{2}-\d{2}$/.test(due) || Number.isNaN(Date.parse(due + 'T00:00:00Z')) || new Date(due + 'T00:00:00Z').toISOString().slice(0, 10) !== due)) {
       return interaction.reply({ content: 'Use YYYY-MM-DD for the due date, or leave it blank.', ephemeral: true });
     }
 
@@ -460,7 +460,9 @@ async function handleMeetings(interaction) {
     const title = interaction.options.getString('title', true).trim();
     const startsAt = interaction.options.getString('starts_at', true).trim();
     const notes = interaction.options.getString('notes') || '';
-    if (!isoWithTimezone(startsAt) || Number.isNaN(Date.parse(startsAt)) || Date.parse(startsAt) <= Date.now()) {
+    const parsedStart = Date.parse(startsAt);
+    const normalizedStart = Number.isNaN(parsedStart) ? null : new Date(parsedStart).toISOString();
+    if (!isoWithTimezone(startsAt) || !normalizedStart || parsedStart <= Date.now()) {
       return interaction.reply({
         content: 'Provide a future ISO date/time including a timezone, e.g. 2027-01-15T18:00:00-07:00.',
         ephemeral: true
