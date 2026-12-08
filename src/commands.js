@@ -117,7 +117,7 @@ async function handleCommand(interaction, client) {
     });
   }
 
-  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application'].includes(commandName)) {
+  if (['rank', 'directory', 'task', 'meeting', 'case', 'suggest', 'apply', 'application', 'event', 'broadcast'].includes(commandName)) {
     return handleOperationCommand(interaction, client);
   }
 
@@ -148,7 +148,12 @@ async function handleCommand(interaction, client) {
       '**/apply status** — Check your application status',
       '**/application list** — Browse applications (staff)',
       '**/application view** — Read an application (staff)',
-      '**/application review** — Record an application decision (staff)'
+      '**/application review** — Record an application decision (staff)',
+      '**/event list** — View upcoming Talon events',
+      '**/event create** — Publish an event announcement',
+      '**/event cancel** — Cancel an event',
+      '**/broadcast configure** — Set announcement channels in both servers',
+      '**/broadcast send** — Publish an official announcement to both servers'
     ];
     return interaction.reply({
       embeds: [makeEmbed('Empire command guide', lines.join('\n'))],
