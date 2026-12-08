@@ -20,4 +20,3 @@ jobs:
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           CLIENT_ID: '1579967072421810189'
-          GUILD_IDS: ${{ secrets.GUILD_IDS }}
