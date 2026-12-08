@@ -63,6 +63,10 @@ async function handleCommand(interaction) {
 
   if (sub === 'submit') {
     const idea = interaction.options.getString('idea', true).trim();
+    const pendingFromUser = suggestions.filter(item => item.submittedBy === interaction.user.id && item.status === 'Pending').length;
+    if (pendingFromUser >= 3) {
+      return interaction.reply({ content: 'You already have three pending suggestions. Wait for the team to review one before submitting another.', ephemeral: true });
+    }
     const id = 'S-' + crypto.randomBytes(3).toString('hex').toUpperCase();
     suggestions.push({
       id,
@@ -88,9 +92,9 @@ async function handleCommand(interaction) {
 
   if (sub === 'list') {
     const status = interaction.options.getString('status');
-    const filtered = suggestions.filter(item => !status || item.status === status).slice(-20).reverse();
+    const filtered = suggestions.filter(item => !status || item.status === status).slice(-12).reverse();
     const description = filtered.length
-      ? filtered.map(item => '**' + item.id + ' · ' + item.status + '**\n' + item.idea.slice(0, 180) +
+      ? filtered.map(item => '**' + item.id + ' · ' + item.status + '**\n' + item.idea.slice(0, 140) +
         '\nSubmitted by <@' + item.submittedBy + '>').join('\n\n')
       : 'No suggestions match that filter.';
     return interaction.reply({ embeds: [makeEmbed('Community suggestions · ' + filtered.length, description)], ephemeral: true });
