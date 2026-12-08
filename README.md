@@ -47,7 +47,7 @@ When `GUILD_ID` is set, commands are registered only in that server and usually 
 | `DISCORD_TOKEN` | Yes | Secret bot token |
 | `CLIENT_ID` | Yes | Discord Application ID |
 | `GUILD_IDS` | No | Optional comma-separated server IDs for fast test registration |\n| `GUILD_ID` | No | Optional legacy single-server ID for test registration |
-| `REPORT_CHANNEL_ID` | No | Channel where `/report` submissions are delivered |
+| `REPORT_CHANNEL_ID` | No | Channel where `/report` submissions are delivered |\n| `AUDIT_LOG_CHANNEL_ID` | No | Optional channel for task and rank-sync audit messages |
 | `DATA_DIRECTORY` | No | Persistent directory for project data; defaults to `./data` |
 
 ## Bot permissions
@@ -67,6 +67,44 @@ The bot does not need Administrator permission.
 - Never paste your bot token into chat, an issue, or a public repository.
 - Store secrets in your hosting provider's environment-variable or secrets settings.
 - Each server's project list is stored separately in `data/projects-SERVER_ID.json`. Use a host with persistent storage or the lists may reset when the instance is rebuilt.
+
+
+## Staff operations commands
+
+| Command | What it does |
+| --- | --- |
+| `/rank view` | Shows a member's staff rank in the current server |
+| `/rank configure` | Connects Main Talon and Talon Staff; server owner only |
+| `/rank audit` | Compares the member's rank across both servers |
+| `/rank sync-preview` | Previews a rank change without changing roles |
+| `/rank sync-confirm` | Applies the Main Talon rank in Talon Staff; Owner, Co Owner, or Admin only |
+| `/directory` | Lists staff, optionally filtered by department |
+| `/task create` | Creates a task assigned to a staff member |
+| `/task list` | Lists tasks, optionally filtered by status |
+| `/task view` | Shows task details |
+| `/task update` | Updates task status; creator, assignee, or lead only |
+| `/task assign` | Reassigns a task to a staff member; creator, assignee, or lead only |
+| `/meeting create` | Records a future staff meeting |
+| `/meeting list` | Lists upcoming meetings |
+| `/meeting cancel` | Cancels a meeting; creator or lead only |
+
+### Rank sync setup
+
+1. Add the exact same eight staff role names to both servers: Owner, Co Owner, Admin, Elite Staff, Staff, Sr Moderator, Moderator, and Helper.
+2. Give Empire **Manage Roles** in both servers.
+3. Move Empire's bot role above the eight staff roles in Talon Staff.
+4. A server owner runs `/rank configure` once, supplying the Main Talon server ID and Talon Staff server ID.
+5. Use `/rank sync-preview` in Talon Staff to inspect a proposed change, then `/rank sync-confirm` to apply it.
+
+Rank synchronization only changes the eight named staff rank roles. It does not replace other member roles. It uses the highest matching rank in the defined order, from Owner down to Helper. It will not remove existing staff ranks when Main Talon has no rank assigned.
+
+### Staff directory setup
+
+The staff directory fetches server members. Enable **Server Members Intent** under the bot's privileged gateway intents in the Discord Developer Portal, then restart Empire. The bot does not need Message Content Intent.
+
+### Environment variables
+
+- `AUDIT_LOG_CHANNEL_ID`: optional channel for important task and rank-sync audit messages.
 
 ## Development notes
 
