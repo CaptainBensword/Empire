@@ -103,6 +103,10 @@ function canManageRanks(member) {
   return Boolean(member && hasAnyRole(member, LEAD_ROLES));
 }
 
+async function getActor(interaction) {
+  return interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+}
+
 function isoWithTimezone(value) {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value);
 }
@@ -211,7 +215,8 @@ async function handleRank(interaction, client) {
     });
   }
 
-  if (!canUseStaffTools(interaction.member)) {
+  const actor = await getActor(interaction);
+  if (!canUseStaffTools(actor)) {
     return interaction.reply({ content: 'This command is available to Talon staff only.', ephemeral: true });
   }
 
@@ -242,7 +247,7 @@ async function handleRank(interaction, client) {
     if (interaction.guild.id !== settings.staffGuildId) {
       return interaction.reply({ content: 'Run rank sync previews inside Talon Staff.', ephemeral: true });
     }
-    if (!canManageRanks(interaction.member)) {
+    if (!canManageRanks(actor)) {
       return interaction.reply({ content: 'Only Owner, Co Owner, or Admin can preview rank synchronization.', ephemeral: true });
     }
 
@@ -267,7 +272,7 @@ async function handleRank(interaction, client) {
     if (interaction.guild.id !== settings.staffGuildId) {
       return interaction.reply({ content: 'Run rank synchronization inside Talon Staff.', ephemeral: true });
     }
-    if (!canManageRanks(interaction.member)) {
+    if (!canManageRanks(actor)) {
       return interaction.reply({ content: 'Only Owner, Co Owner, or Admin can apply rank synchronization.', ephemeral: true });
     }
 
@@ -275,9 +280,13 @@ async function handleRank(interaction, client) {
     if (preview.error) return interaction.reply({ content: preview.error, ephemeral: true });
 
     const botMember = preview.setup.staffGuild.members.me;
+    if (!preview.sourceRank || !preview.desiredRole) {
+      return interaction.reply({ content: 'No staff rank is assigned in Main Talon. Nothing was changed.', ephemeral: true });
+    }
+
     const managedIds = STAFF_RANKS.map(name => roleByName(preview.setup.staffGuild, name)).filter(Boolean).map(role => role.id);
     const toRemove = preview.targetMember.roles.cache.filter(role =>
-      managedIds.includes(role.id) && (!preview.desiredRole || role.id !== preview.desiredRole.id));
+      managedIds.includes(role.id) && role.id !== preview.desiredRole.id);
 
     for (const role of toRemove.values()) {
       if (botMember.roles.highest.position <= role.position) {
@@ -307,7 +316,8 @@ async function handleRank(interaction, client) {
 }
 
 async function handleDirectory(interaction) {
-  if (!canUseStaffTools(interaction.member)) {
+  const actor = await getActor(interaction);
+  if (!canUseStaffTools(actor)) {
     return interaction.reply({ content: 'The staff directory is available to Talon staff only.', ephemeral: true });
   }
 
@@ -342,7 +352,8 @@ async function handleDirectory(interaction) {
 }
 
 async function handleTasks(interaction) {
-  if (!canUseStaffTools(interaction.member)) {
+  const actor = await getActor(interaction);
+  if (!canUseStaffTools(actor)) {
     return interaction.reply({ content: 'Task management is available to Talon staff only.', ephemeral: true });
   }
 
@@ -354,6 +365,10 @@ async function handleTasks(interaction) {
     const title = interaction.options.getString('title', true).trim();
     const details = interaction.options.getString('details', true).trim();
     const assignee = interaction.options.getUser('assignee', true);
+    const assigneeMember = await interaction.guild.members.fetch(assignee.id).catch(() => null);
+    if (!canUseStaffTools(assigneeMember)) {
+      return interaction.reply({ content: 'Tasks can only be assigned to members with a Talon staff or department role.', ephemeral: true });
+    }
     const due = interaction.options.getString('due');
     if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) {
       return interaction.reply({ content: 'Use YYYY-MM-DD for the due date, or leave it blank.', ephemeral: true });
@@ -399,6 +414,14 @@ async function handleTasks(interaction) {
     });
   }
 
+  if (sub === 'update' || sub === 'assign') {
+    const task = tasks[index];
+    const mayEdit = canManageRanks(actor) || task.createdBy === interaction.user.id || task.assigneeId === interaction.user.id;
+    if (!mayEdit) {
+      return interaction.reply({ content: 'Only the task creator, assignee, or a Talon lead can change this task.', ephemeral: true });
+    }
+  }
+
   if (sub === 'update') {
     tasks[index].status = interaction.options.getString('status', true);
     tasks[index].updatedAt = new Date().toISOString();
@@ -409,6 +432,10 @@ async function handleTasks(interaction) {
 
   if (sub === 'assign') {
     const assignee = interaction.options.getUser('member', true);
+    const assigneeMember = await interaction.guild.members.fetch(assignee.id).catch(() => null);
+    if (!canUseStaffTools(assigneeMember)) {
+      return interaction.reply({ content: 'Tasks can only be assigned to members with a Talon staff or department role.', ephemeral: true });
+    }
     tasks[index].assigneeId = assignee.id;
     tasks[index].updatedAt = new Date().toISOString();
     await writeJson(filename, tasks);
@@ -420,7 +447,8 @@ async function handleTasks(interaction) {
 }
 
 async function handleMeetings(interaction) {
-  if (!canUseStaffTools(interaction.member)) {
+  const actor = await getActor(interaction);
+  if (!canUseStaffTools(actor)) {
     return interaction.reply({ content: 'Meeting management is available to Talon staff only.', ephemeral: true });
   }
 
@@ -468,6 +496,9 @@ async function handleMeetings(interaction) {
     const id = interaction.options.getString('id', true).toUpperCase();
     const meeting = meetings.find(item => item.id === id);
     if (!meeting) return interaction.reply({ content: 'I could not find meeting ' + id + '.', ephemeral: true });
+    if (meeting.createdBy !== interaction.user.id && !canManageRanks(actor)) {
+      return interaction.reply({ content: 'Only the meeting creator or a Talon lead can cancel this meeting.', ephemeral: true });
+    }
     meeting.cancelled = true;
     meeting.cancelledAt = new Date().toISOString();
     await writeJson(filename, meetings);
