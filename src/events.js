@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { SlashCommandBuilder, EmbedBuilder, ChannelType } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
 const { readJson, writeJson } = require('./storage');
 
 const STAFF_ROLES = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper', 'Developer', 'Event Team'];
@@ -55,16 +55,12 @@ async function audit(client, message) {
 }
 
 async function handleCommand(interaction) {
-  const actor = await getActor(interaction);
-  if (!hasRole(actor, STAFF_ROLES)) {
-    return interaction.reply({ content: 'Event planning is available to Talon staff only.', ephemeral: true });
-  }
-
   const sub = interaction.options.getSubcommand();
+  const actor = await getActor(interaction);
   const filename = 'events-' + interaction.guild.id + '.json';
   const events = await readJson(filename, []);
 
-  if (sub === 'create') {
+  if (sub === 'list') {
     if (!hasRole(actor, ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Event Team'])) {
       return interaction.reply({ content: 'Only Talon leads, Elite Staff, or the Event Team can publish events.', ephemeral: true });
     }
@@ -83,7 +79,7 @@ async function handleCommand(interaction) {
 
     const botMember = interaction.guild.members.me;
     const permissions = botMember ? channel.permissionsFor(botMember) : null;
-    if (!permissions || !permissions.has(['SendMessages', 'EmbedLinks'])) {
+    if (!permissions || !permissions.has(PermissionFlagsBits.SendMessages) || !permissions.has(PermissionFlagsBits.EmbedLinks)) {
       return interaction.reply({ content: 'Empire needs Send Messages and Embed Links in that channel.', ephemeral: true });
     }
 
@@ -129,7 +125,11 @@ async function handleCommand(interaction) {
     return interaction.reply({ embeds: [makeEmbed('Upcoming Talon events', description)], ephemeral: true });
   }
 
-  const id = interaction.options.getString('id', true).toUpperCase();
+  if (!hasRole(actor, STAFF_ROLES)) {
+    return interaction.reply({ content: 'Event planning is available to Talon staff only.', ephemeral: true });
+  }
+
+  if (sub === 'create') {
   const item = events.find(entry => entry.id === id);
   if (!item) return interaction.reply({ content: 'I could not find event ' + id + '.', ephemeral: true });
   if (item.createdBy !== interaction.user.id && !hasRole(actor, LEAD_ROLES) && !hasRole(actor, ['Event Team'])) {
