@@ -4,7 +4,7 @@
 
 > Build Your Empire.
 
-Empire connects the public Talon community with the private staff headquarters. It provides staff tools, project tracking, rank checks and synchronization, tasks, meetings, moderation cases, suggestions, staff applications, events, official broadcasts, a handbook, and leave requests.
+Empire connects the public Talon community with the private staff headquarters. It provides staff tools, project tracking, rank checks and synchronization, tasks, meetings, moderation cases, suggestions, staff applications, events, official broadcasts, a handbook, leave requests, staff recognition, and onboarding checklists.
 
 ## Commands
 
@@ -114,7 +114,7 @@ The workflow registers Empire's commands globally, so they are available in both
 ## Rank sync setup
 
 1. Add the same eight staff role names to both servers: Owner, Co Owner, Admin, Elite Staff, Staff, Sr Moderator, Moderator, and Helper.
-2. Give Empire **Manage Roles** in both servers.
+2. Give Empire **Manage Roles** in Talon Staff so it can assign the mirrored staff roles. It only needs to read the roles in Main Talon.
 3. Move Empire's bot role above the eight staff roles in Talon Staff.
 4. A server owner runs `/rank configure` once, supplying the Main Talon server ID and Talon Staff server ID.
 5. In Talon Staff, use `/rank sync-preview` to inspect a proposed change, then `/rank sync-confirm` to apply it.
@@ -141,7 +141,7 @@ Invite Empire with the `bot` and `applications.commands` scopes. Grant only the 
 - Send Messages
 - Embed Links
 - Read Message History
-- Manage Roles (for rank synchronization)
+- Manage Roles in Talon Staff (for rank synchronization)
 
 The bot does not need Administrator permission. Its role must be above the staff roles it needs to manage.
 
