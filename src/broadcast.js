@@ -48,6 +48,9 @@ async function handleCommand(interaction, client) {
     if (!settings.mainGuildId || !settings.staffGuildId) {
       return interaction.reply({ content: 'Connect Main Talon and Talon Staff first with /rank configure.', ephemeral: true });
     }
+    if (![settings.mainGuildId, settings.staffGuildId].includes(interaction.guild.id)) {
+      return interaction.reply({ content: 'Run this setup from the owner account of either connected Talon server.', ephemeral: true });
+    }
 
     const mainChannelId = interaction.options.getString('main_channel_id', true).trim();
     const staffChannelId = interaction.options.getString('staff_channel_id', true).trim();
