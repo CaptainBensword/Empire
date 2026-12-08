@@ -40,13 +40,13 @@ Empire brings staff utilities, project tracking, announcements, and moderation s
 
 When `GUILD_ID` is set, commands are registered only in that server and usually become available quickly. Remove `GUILD_ID` when you are ready to register commands globally.
 
-## Environment variables
+## Register commands through GitHub Actions\n\nA manual workflow is included at **Actions → Register Empire slash commands → Run workflow**. Before running it, add these repository Actions secrets under **Settings → Secrets and variables → Actions**:\n\n- `DISCORD_TOKEN`: your bot token (keep it secret)\n- `GUILD_IDS`: the two server IDs separated by a comma\n\nThe workflow registers the slash commands in both servers. It does not start the bot process; Empire still needs to be running on a Node.js host to respond to commands.\n\n## Environment variables
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DISCORD_TOKEN` | Yes | Secret bot token |
 | `CLIENT_ID` | Yes | Discord Application ID |
-| `GUILD_ID` | No | Test server ID for fast command registration |
+| `GUILD_IDS` | No | Comma-separated server IDs for fast command registration in multiple servers |\n| `GUILD_ID` | No | Legacy single-server ID for command registration |
 | `REPORT_CHANNEL_ID` | No | Channel where `/report` submissions are delivered |
 | `DATA_DIRECTORY` | No | Persistent directory for project data; defaults to `./data` |
 
