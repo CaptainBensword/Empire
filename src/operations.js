@@ -12,6 +12,7 @@ const { definitions: handbookDefinitions, handleCommand: handleHandbookCommand }
 const { definitions: leaveDefinitions, handleCommand: handleLeaveCommand } = require('./leave');
 const { definitions: kudosDefinitions, handleCommand: handleKudosCommand } = require('./kudos');
 const { definitions: onboardingDefinitions, handleCommand: handleOnboardingCommand } = require('./onboarding');
+const { definitions: overviewDefinitions, handleCommand: handleOverviewCommand } = require('./overview');
 
 const STAFF_RANKS = ['Owner', 'Co Owner', 'Admin', 'Elite Staff', 'Staff', 'Sr Moderator', 'Moderator', 'Helper'];
 const STAFF_ACCESS_ROLES = [...STAFF_RANKS, 'Developer', 'Event Team'];
@@ -89,7 +90,8 @@ const definitions = [
   ...handbookDefinitions,
   ...leaveDefinitions,
   ...kudosDefinitions,
-  ...onboardingDefinitions
+  ...onboardingDefinitions,
+  ...overviewDefinitions
 ];
 
 function makeEmbed(title, description) {
@@ -573,6 +575,7 @@ async function handleCommand(interaction, client) {
   if (interaction.commandName === 'leave') return handleLeaveCommand(interaction);
   if (interaction.commandName === 'kudos') return handleKudosCommand(interaction);
   if (interaction.commandName === 'onboard') return handleOnboardingCommand(interaction);
+  if (interaction.commandName === 'overview') return handleOverviewCommand(interaction, client);
   return null;
 }
 
